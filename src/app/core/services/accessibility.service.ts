@@ -1,4 +1,5 @@
-import { Injectable, Renderer2, RendererFactory2 } from '@angular/core';
+import { contrastRatio } from '../utils/contrast-ratio';
+import { inject, Injectable, Renderer2, RendererFactory2 } from '@angular/core';
 import { BehaviorSubject, fromEvent } from 'rxjs';
 import { map, distinctUntilChanged } from 'rxjs/operators';
 
@@ -44,7 +45,9 @@ export class AccessibilityService {
   public announcements$ = this.announcements.asObservable();
   public focusedElement$ = this.focusedElement.asObservable();
 
-  constructor(private rendererFactory: RendererFactory2) {
+  private rendererFactory = inject(RendererFactory2);
+
+  constructor() {
     this.renderer = this.rendererFactory.createRenderer(null, null);
     this.initializeAccessibility();
   }
@@ -97,11 +100,11 @@ export class AccessibilityService {
     this.renderer.setAttribute(skipLink, 'class', 'skip-link');
     this.renderer.setProperty(skipLink, 'textContent', linkText);
     
-    this.renderer.addEventListener(skipLink, 'focus', () => {
+    this.renderer.listen(skipLink, 'focus', () => {
       this.renderer.addClass(skipLink, 'visible');
     });
     
-    this.renderer.addEventListener(skipLink, 'blur', () => {
+    this.renderer.listen(skipLink, 'blur', () => {
       this.renderer.removeClass(skipLink, 'visible');
     });
     
@@ -147,7 +150,7 @@ export class AccessibilityService {
     const backgroundColor = styles.backgroundColor;
     const textColor = styles.color;
     
-    const ratio = this.calculateContrastRatio(textColor, backgroundColor);
+    const ratio = contrastRatio(textColor, backgroundColor);
     
     return {
       ratio,
@@ -212,8 +215,8 @@ export class AccessibilityService {
 
   // Generate accessibility report
   generateAccessibilityReport(): {
-    headings: ReturnType<typeof this.analyzeHeadingStructure>;
-    images: ReturnType<typeof this.analyzeImages>;
+    headings: ReturnType<AccessibilityService['analyzeHeadingStructure']>;
+    images: ReturnType<AccessibilityService['analyzeImages']>;
     forms: { formCount: number; issues: string[] };
     landmarks: { count: number; types: string[] };
   } {
@@ -356,7 +359,7 @@ export class AccessibilityService {
       element,
       elementType: role || tagName,
       label: ariaLabel || label || element.textContent?.trim() || `${tagName} element`,
-      role,
+      role: role ?? undefined,
       describedBy: element.getAttribute('aria-describedby') || undefined
     };
   }
@@ -380,7 +383,7 @@ export class AccessibilityService {
     
     // Escape key handling
     if (event.key === 'Escape') {
-      this.handleEscapeKey(event);
+      this.handleEscapeKey();
     }
     
     // Skip links with Alt+S
@@ -401,7 +404,7 @@ export class AccessibilityService {
     // This is a simplified version
   }
 
-  private handleEscapeKey(_event: KeyboardEvent): void {
+  private handleEscapeKey(): void {
     // Close modals, dropdowns, etc.
     const openModal = document.querySelector('[role="dialog"][aria-hidden="false"]');
     if (openModal) {
@@ -421,9 +424,4 @@ export class AccessibilityService {
     this.announce('Keyboard help: Use Tab to navigate, Enter to activate, Escape to close dialogs, Alt+S for skip links');
   }
 
-  private calculateContrastRatio(_color1: string, _color2: string): number {
-    // Simplified contrast ratio calculation
-    // In a real implementation, you'd parse RGB values and use the WCAG formula
-    return 4.5; // Placeholder
-  }
 }

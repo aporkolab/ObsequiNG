@@ -49,15 +49,15 @@ export interface APIParameter {
   type: string;
   required: boolean;
   description: string;
-  example: any;
-  defaultValue?: any;
+  example: unknown;
+  defaultValue?: unknown;
 }
 
 export interface APIResponse {
   statusCode: number;
   description: string;
-  schema: any;
-  example: any;
+  schema: unknown;
+  example: unknown;
 }
 
 export interface APIExample {
@@ -66,12 +66,12 @@ export interface APIExample {
     method: string;
     url: string;
     headers?: Record<string, string>;
-    body?: any;
+    body?: unknown;
   };
   response: {
     statusCode: number;
     headers?: Record<string, string>;
-    body: any;
+    body: unknown;
   };
 }
 
@@ -454,7 +454,7 @@ export class DocumentationService {
     return this.architecture$;
   }
 
-  generateArchitectureDiagram(architectureId: string): Observable<string> {
+  generateArchitectureDiagram(): Observable<string> {
     // Simulate diagram generation
     return of('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCI+PC9zdmc+').pipe(delay(2000));
   }
@@ -477,11 +477,11 @@ export class DocumentationService {
   }
 
   // Code Generation and Templates
-  generateCodeTemplate(type: 'component' | 'service' | 'module', name: string, options: any): Observable<string> {
+  generateCodeTemplate(type: 'component' | 'service' | 'module', name: string): Observable<string> {
     const templates = {
-      component: this.generateAngularComponentTemplate(name, options),
-      service: this.generateAngularServiceTemplate(name, options),
-      module: this.generateAngularModuleTemplate(name, options)
+      component: this.generateAngularComponentTemplate(name),
+      service: this.generateAngularServiceTemplate(name),
+      module: this.generateAngularModuleTemplate(name)
     };
 
     return of(templates[type]).pipe(delay(500));
@@ -502,14 +502,14 @@ export class DocumentationService {
     const docs = this.documentationSubject.value;
     
     switch (format) {
-      case 'json':
+      case 'json': {
         const jsonData = JSON.stringify(docs, null, 2);
         return of(new Blob([jsonData], { type: 'application/json' })).pipe(delay(1000));
-      
-      case 'markdown':
+      }
+      case 'markdown': {
         const markdownData = this.convertDocsToMarkdown(docs);
         return of(new Blob([markdownData], { type: 'text/markdown' })).pipe(delay(1500));
-      
+      }
       case 'pdf':
         // Simulate PDF generation
         return of(new Blob(['PDF content'], { type: 'application/pdf' })).pipe(delay(3000));
@@ -533,7 +533,7 @@ export class DocumentationService {
           
           observer.next(importedDocs);
           observer.complete();
-        } catch (error) {
+        } catch {
           observer.error('Invalid file format');
         }
       };
@@ -554,14 +554,14 @@ export class DocumentationService {
   }
 
   private convertToOpenAPISpec(endpoints: APIEndpoint[]): string {
-    const openAPISpec: any = {
+    const openAPISpec = {
       openapi: '3.0.0',
       info: {
         title: 'Cadentis API Documentation',
         version: '1.0.0',
         description: 'Comprehensive API documentation for the Cadentis application'
       },
-      paths: {}
+      paths: {} as Record<string, Record<string, unknown>>
     };
 
     endpoints.forEach(endpoint => {
@@ -573,7 +573,7 @@ export class DocumentationService {
       openAPISpec.paths[endpoint.path][method] = {
         summary: endpoint.description,
         parameters: endpoint.parameters,
-        responses: endpoint.responses.reduce((acc: any, response) => {
+        responses: endpoint.responses.reduce<Record<string, unknown>>((acc, response) => {
           acc[response.statusCode] = {
             description: response.description,
             content: {
@@ -584,7 +584,7 @@ export class DocumentationService {
             }
           };
           return acc;
-        }, {} as any),
+        }, {}),
         tags: endpoint.tags
       };
     });
@@ -592,7 +592,7 @@ export class DocumentationService {
     return JSON.stringify(openAPISpec, null, 2);
   }
 
-  private generateAngularComponentTemplate(name: string, options: any): string {
+  private generateAngularComponentTemplate(name: string): string {
     const className = name.charAt(0).toUpperCase() + name.slice(1) + 'Component';
     return `import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -620,7 +620,7 @@ export class ${className} {
 }`;
   }
 
-  private generateAngularServiceTemplate(name: string, options: any): string {
+  private generateAngularServiceTemplate(name: string): string {
     const className = name.charAt(0).toUpperCase() + name.slice(1) + 'Service';
     return `import { Injectable } from '@angular/core';
 import { Observable, BehaviorSubject } from 'rxjs';
@@ -646,7 +646,7 @@ export class ${className} {
 }`;
   }
 
-  private generateAngularModuleTemplate(name: string, options: any): string {
+  private generateAngularModuleTemplate(name: string): string {
     const className = name.charAt(0).toUpperCase() + name.slice(1) + 'Module';
     return `import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';

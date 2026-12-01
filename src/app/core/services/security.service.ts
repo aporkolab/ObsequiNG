@@ -1,6 +1,5 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { BehaviorSubject, Observable, Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { BehaviorSubject, Subject } from 'rxjs';
 
 export interface SecurityConfig {
   csp: {
@@ -101,7 +100,7 @@ export class SecurityService implements OnDestroy {
       this.removeDangerousContent(temp);
       
       return temp.innerHTML;
-    } catch (error) {
+    } catch {
       this.logThreat({
         type: 'xss',
         severity: 'high',
@@ -117,7 +116,7 @@ export class SecurityService implements OnDestroy {
     
     const patterns = {
       email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-      url: /^https?:\/\/(www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_\+.~#?&//=]*)$/,
+      url: /^https?:\/\/(www\.)?[-a-zA-Z0-9@:%._+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_+.~#?&//=]*)$/,
       text: /^[a-zA-Z0-9\s\-_.@#$%&*()+={}[\]|\\:";'<>?,./]+$/,
       number: /^[0-9.,-]+$/
     };
@@ -315,13 +314,13 @@ export class SecurityService implements OnDestroy {
   }
   
   // Suspicious Activity Detection
-  detectSuspiciousActivity(action: string, metadata?: any): boolean {
+  detectSuspiciousActivity(action: string): boolean {
     const suspiciousPatterns = [
       /admin/i,
       /root/i,
       /password/i,
       /token/i,
-      /api[_\-]?key/i,
+      /api[_-]?key/i,
       /secret/i,
       /\.\.\//
     ];
@@ -564,7 +563,7 @@ export class SecurityService implements OnDestroy {
           });
         }
       }
-    } catch (error) {
+    } catch {
       // localStorage might not be available
     }
   }

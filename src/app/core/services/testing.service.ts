@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
 
 export interface TestResult {
   id: string;
@@ -262,7 +262,7 @@ export class TestingService {
       ];
       
       for (const test of performanceTests) {
-        const testResult = await this.runSingleTest(test.name, 'performance', () => this.mockPerformanceTest(test.metric));
+        const testResult = await this.runSingleTest(test.name, 'performance', () => this.mockPerformanceTest());
         suite.tests.push(testResult);
         this.updateSuiteStats(suite, testResult);
       }
@@ -344,7 +344,7 @@ export class TestingService {
   }
   
   // Test Execution
-  private async runSingleTest(name: string, type: TestResult['type'], testFn: () => Promise<any>): Promise<TestResult> {
+  private async runSingleTest(name: string, type: TestResult['type'], testFn: () => Promise<unknown>): Promise<TestResult> {
     const startTime = performance.now();
     const testResult: TestResult = {
       id: this.generateId(),
@@ -397,7 +397,7 @@ export class TestingService {
     }
   }
   
-  private async mockPerformanceTest(metric: string): Promise<PerformanceMetrics> {
+  private async mockPerformanceTest(): Promise<PerformanceMetrics> {
     await this.delay(Math.random() * 300 + 200);
     
     const metrics: PerformanceMetrics = {
@@ -478,7 +478,6 @@ export class TestingService {
   // Test Reporting
   generateTestReport(): string {
     const suites = this.testSuites.value;
-    const results = this.testResults.value;
     
     let report = 'TEST EXECUTION REPORT\n';
     report += '======================\n\n';

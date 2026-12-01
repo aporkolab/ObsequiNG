@@ -67,7 +67,7 @@ export class PerformanceMonitorService implements OnDestroy {
 
       try {
         this.performanceObserver.observe({ entryTypes: ['measure', 'navigation', 'resource'] });
-      } catch (error) {
+      } catch {
         // Performance Observer not fully supported - using fallback methods
       }
     }
@@ -157,14 +157,14 @@ export class PerformanceMonitorService implements OnDestroy {
 
   private getCurrentMemoryUsage(): number {
     if ('memory' in performance) {
-      return (performance as any).memory.usedJSHeapSize;
+      return (performance as Performance & { memory: { usedJSHeapSize: number; totalJSHeapSize: number; jsHeapSizeLimit: number } }).memory.usedJSHeapSize;
     }
     return 0;
   }
 
   private getMemoryMetrics() {
     if ('memory' in performance) {
-      const memory = (performance as any).memory;
+      const memory = (performance as Performance & { memory: { usedJSHeapSize: number; totalJSHeapSize: number; jsHeapSizeLimit: number } }).memory;
       return {
         usedJSHeapSize: memory.usedJSHeapSize,
         totalJSHeapSize: memory.totalJSHeapSize,
@@ -185,7 +185,7 @@ export class PerformanceMonitorService implements OnDestroy {
     return {
       cpuUsage: this.estimateCPUUsage(),
       networkLatency: this.estimateNetworkLatency(),
-      deviceMemory: (navigator as any).deviceMemory || 0,
+      deviceMemory: ('deviceMemory' in navigator && typeof navigator.deviceMemory === 'number' ? navigator.deviceMemory : undefined) || 0,
       hardwareConcurrency: navigator.hardwareConcurrency || 0
     };
   }

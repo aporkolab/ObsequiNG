@@ -1,4 +1,4 @@
-import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
+import { HttpInterceptorFn, HttpErrorResponse, HttpRequest } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { throwError } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
@@ -68,7 +68,7 @@ function isStateChangingRequest(method: string): boolean {
   return ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method.toUpperCase());
 }
 
-function getRequestIdentifier(req: any): string {
+function getRequestIdentifier(req: HttpRequest<unknown>): string {
   // Use URL path as identifier for rate limiting
   return req.url.split('?')[0];
 }

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent, HttpErrorResponse } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
@@ -7,9 +7,10 @@ import { SecurityService } from '../services/security.service';
 @Injectable()
 export class SecurityInterceptor implements HttpInterceptor {
   
-  constructor(private securityService: SecurityService) {}
+  private securityService = inject(SecurityService);
 
-  intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+
+  intercept(req: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
     let secureReq = req;
 
     // Add CSRF token to state-changing requests
@@ -53,7 +54,7 @@ export class SecurityInterceptor implements HttpInterceptor {
     }
 
     return next.handle(secureReq).pipe(
-      tap(event => {
+      tap(() => {
         // Log successful requests for monitoring
         this.logRequestSuccess(req);
       }),
@@ -68,17 +69,17 @@ export class SecurityInterceptor implements HttpInterceptor {
     return ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method.toUpperCase());
   }
 
-  private getRequestIdentifier(req: HttpRequest<any>): string {
+  private getRequestIdentifier(req: HttpRequest<unknown>): string {
     // Use URL path as identifier for rate limiting
     return req.url.split('?')[0];
   }
 
-  private logRequestSuccess(req: HttpRequest<any>): void {
+  private logRequestSuccess(req: HttpRequest<unknown>): void {
     // Could log successful requests for audit trail
     console.debug(`Secure request completed: ${req.method} ${req.url}`);
   }
 
-  private handleSecurityError(error: HttpErrorResponse, req: HttpRequest<any>): void {
+  private handleSecurityError(error: HttpErrorResponse, req: HttpRequest<unknown>): void {
     // Log security-related errors
     if (error.status === 403 || error.status === 401) {
       console.warn(`Security error for ${req.method} ${req.url}:`, error.message);

@@ -1,9 +1,14 @@
-import { Component, OnInit, OnDestroy, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, ElementRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AnalyticsService, DashboardMetrics, UserEvent, ConversionFunnel, UserSegment } from '../../../core/services/analytics.service';
 import { Subject, interval } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+
+interface ChartData<TColor = string[]> {
+  labels: string[];
+  datasets: { data: number[]; backgroundColor: TColor; borderWidth: number; label?: string; borderColor?: string }[];
+}
 
 @Component({
   selector: 'app-analytics-dashboard',
@@ -13,6 +18,8 @@ import { takeUntil } from 'rxjs/operators';
   styleUrls: ['./analytics-dashboard.component.scss']
 })
 export class AnalyticsDashboardComponent implements OnInit, OnDestroy {
+  private analyticsService = inject(AnalyticsService);
+
   @ViewChild('heatmapCanvas', { static: false }) heatmapCanvas!: ElementRef<HTMLCanvasElement>;
   
   private destroy$ = new Subject<void>();
@@ -30,10 +37,10 @@ export class AnalyticsDashboardComponent implements OnInit, OnDestroy {
   isLoading = false;
   
   // Chart Data
-  metricsChartData: any = null;
-  conversionChartData: any = null;
-  segmentChartData: any = null;
-  trafficChartData: any = null;
+  metricsChartData: ChartData | null = null;
+  conversionChartData: ChartData<string> | null = null;
+  segmentChartData: ChartData | null = null;
+  trafficChartData: ChartData | null = null;
   
   // Filters
   availableFilters = [
@@ -63,8 +70,6 @@ export class AnalyticsDashboardComponent implements OnInit, OnDestroy {
     { id: 'exp1', name: 'Button Color Test', variants: ['red', 'blue'], status: 'running' },
     { id: 'exp2', name: 'Landing Page Layout', variants: ['A', 'B'], status: 'paused' }
   ];
-  
-  constructor(private analyticsService: AnalyticsService) {}
   
   ngOnInit(): void {
     this.loadDashboardData();
@@ -244,7 +249,7 @@ export class AnalyticsDashboardComponent implements OnInit, OnDestroy {
     const format = this.selectedExportFormat as 'json' | 'csv';
     const data = this.analyticsService.exportData(format);
     
-    const blob = new Blob([format === 'json' ? JSON.stringify(data, null, 2) : data], {
+    const blob = new Blob([typeof data === 'string' ? data : JSON.stringify(data, null, 2)], {
       type: format === 'json' ? 'application/json' : 'text/csv'
     });
     
@@ -294,7 +299,7 @@ export class AnalyticsDashboardComponent implements OnInit, OnDestroy {
   }
   
   // Funnel Analysis
-  onFunnelStepClick(funnel: ConversionFunnel, step: any): void {
+  onFunnelStepClick(funnel: ConversionFunnel, step: ConversionFunnel['steps'][number]): void {
     this.analyticsService.trackFeatureUsage('analytics_funnel_step_click', 'dashboard', {
       funnelId: funnel.id,
       stepId: step.id,
@@ -317,7 +322,7 @@ export class AnalyticsDashboardComponent implements OnInit, OnDestroy {
   }
   
   // A/B Testing
-  onExperimentToggle(experiment: any): void {
+  onExperimentToggle(experiment: { id: string; status: string }): void {
     experiment.status = experiment.status === 'running' ? 'paused' : 'running';
     
     this.analyticsService.trackFeatureUsage('analytics_experiment_toggle', 'dashboard', {
@@ -389,7 +394,6 @@ export class AnalyticsDashboardComponent implements OnInit, OnDestroy {
   
   // Configuration Management
   updateAnalyticsConfig(): void {
-    const config = this.analyticsService.getConfig();
     
     // Example configuration update
     this.analyticsService.updateConfig({

@@ -1,4 +1,4 @@
-import { Pipe, PipeTransform, OnDestroy } from '@angular/core';
+import { inject, Pipe, PipeTransform, OnDestroy } from '@angular/core';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { I18nService } from '../../core/services/i18n.service';
@@ -10,11 +10,13 @@ import { I18nService } from '../../core/services/i18n.service';
 export class TranslatePipe implements PipeTransform, OnDestroy {
   private destroy$ = new Subject<void>();
   private lastKey = '';
-  private lastParams: any = null;
+  private lastParams: unknown = null;
   private lastNamespace?: string;
   private lastTranslation = '';
 
-  constructor(private i18nService: I18nService) {
+  private i18nService = inject(I18nService);
+
+  constructor() {
     // Subscribe to language changes to trigger pipe updates
     this.i18nService.currentLanguage$.pipe(
       takeUntil(this.destroy$)
@@ -24,7 +26,7 @@ export class TranslatePipe implements PipeTransform, OnDestroy {
     });
   }
 
-  transform(key: string, params?: Record<string, any>, namespace?: string): string {
+  transform(key: string, params?: Record<string, unknown>, namespace?: string): string {
     // Check if we can use cached result
     if (key === this.lastKey && 
         JSON.stringify(params) === JSON.stringify(this.lastParams) && 

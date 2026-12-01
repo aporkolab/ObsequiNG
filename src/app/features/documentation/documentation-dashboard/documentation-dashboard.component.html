@@ -509,7 +509,7 @@
           <button 
             class="generate-diagram-btn"
             [disabled]="isGenerating"
-            (click)="generateArchitectureDiagram(arch.id)">
+            (click)="generateArchitectureDiagram()">
             {{ isGenerating ? '⏳' : '📊' }} Generate Diagram
           </button>
         </div>
@@ -684,8 +684,8 @@
   </div>
 
   <!-- Documentation Detail Modal -->
-  <div *ngIf="selectedDoc" class="modal-overlay" (click)="closeDocModal()">
-    <div class="modal-content doc-modal" (click)="$event.stopPropagation()">
+  <div *ngIf="selectedDoc" class="modal-overlay" role="dialog" aria-label="Documentation details" cdkTrapFocus [cdkTrapFocusAutoCapture]="true" aria-modal="true" tabindex="-1" (keydown.escape)="closeDocModal()" (click)="$event.target === $event.currentTarget && closeDocModal()">
+    <div class="modal-content doc-modal">
       <div class="modal-header">
         <h2>{{ selectedDoc.title }}</h2>
         <button class="close-btn" (click)="closeDocModal()">✕</button>
@@ -749,8 +749,8 @@
   </div>
 
   <!-- API Detail Modal -->
-  <div *ngIf="selectedAPI" class="modal-overlay" (click)="closeAPIModal()">
-    <div class="modal-content api-modal" (click)="$event.stopPropagation()">
+  <div *ngIf="selectedAPI" class="modal-overlay" role="dialog" aria-label="Documentation details" cdkTrapFocus [cdkTrapFocusAutoCapture]="true" aria-modal="true" tabindex="-1" (keydown.escape)="closeAPIModal()" (click)="$event.target === $event.currentTarget && closeAPIModal()">
+    <div class="modal-content api-modal">
       <div class="modal-header">
         <h2>
           <span 
@@ -819,8 +819,8 @@
   </div>
 
   <!-- Deployment Execution Modal -->
-  <div *ngIf="selectedDeployment" class="modal-overlay" (click)="closeDeploymentModal()">
-    <div class="modal-content deployment-modal" (click)="$event.stopPropagation()">
+  <div *ngIf="selectedDeployment" class="modal-overlay" role="dialog" aria-label="Documentation details" cdkTrapFocus [cdkTrapFocusAutoCapture]="true" aria-modal="true" tabindex="-1" (keydown.escape)="closeDeploymentModal()" (click)="$event.target === $event.currentTarget && closeDeploymentModal()">
+    <div class="modal-content deployment-modal">
       <div class="modal-header">
         <h2>{{ selectedDeployment.title }}</h2>
         <button class="close-btn" (click)="closeDeploymentModal()">✕</button>
@@ -882,8 +882,8 @@
   </div>
 
   <!-- Pipeline Execution Modal -->
-  <div *ngIf="selectedPipeline" class="modal-overlay" (click)="closePipelineModal()">
-    <div class="modal-content pipeline-modal" (click)="$event.stopPropagation()">
+  <div *ngIf="selectedPipeline" class="modal-overlay" role="dialog" aria-label="Documentation details" cdkTrapFocus [cdkTrapFocusAutoCapture]="true" aria-modal="true" tabindex="-1" (keydown.escape)="closePipelineModal()" (click)="$event.target === $event.currentTarget && closePipelineModal()">
+    <div class="modal-content pipeline-modal">
       <div class="modal-header">
         <h2>{{ selectedPipeline.name }}</h2>
         <button class="close-btn" (click)="closePipelineModal()">✕</button>

@@ -199,7 +199,7 @@ export class EncryptionService {
   }
 
   // Secure storage helpers
-  async encryptForStorage(data: any, password?: string): Promise<string> {
+  async encryptForStorage(data: unknown, password?: string): Promise<string> {
     const jsonData = JSON.stringify(data);
     
     if (password) {
@@ -216,7 +216,7 @@ export class EncryptionService {
     }
   }
 
-  async decryptFromStorage(encryptedData: string, password?: string): Promise<any> {
+  async decryptFromStorage(encryptedData: string, password?: string): Promise<unknown> {
     const parsedData = JSON.parse(encryptedData);
     
     if (password) {
@@ -300,7 +300,7 @@ export class EncryptionService {
         if (key) {
           supported.push(algorithm);
         }
-      } catch (error) {
+      } catch {
         // Algorithm not supported
       }
     }

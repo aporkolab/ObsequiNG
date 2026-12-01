@@ -1,5 +1,5 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { BehaviorSubject, Observable, Subject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
 export interface LanguageConfig {
@@ -195,7 +195,7 @@ export class I18nService implements OnDestroy {
   }
   
   // Translation methods
-  translate(key: string, params?: Record<string, any>, namespace?: string): string {
+  translate(key: string, params?: Record<string, unknown>, namespace?: string): string {
     const currentTranslations = this.translations.get(this.currentLanguage) || {};
     const fallbackTranslations = this.fallbackTranslations;
     
@@ -205,7 +205,7 @@ export class I18nService implements OnDestroy {
     
     // Handle pluralization
     if (params && 'count' in params) {
-      translation = this.handlePluralization(translation, params.count as number);
+      translation = this.handlePluralization(translation, params['count'] as number);
     }
     
     // Replace parameters
@@ -216,7 +216,7 @@ export class I18nService implements OnDestroy {
     return translation;
   }
   
-  t(key: string, params?: Record<string, any>, namespace?: string): string {
+  t(key: string, params?: Record<string, unknown>, namespace?: string): string {
     return this.translate(key, params, namespace);
   }
   
@@ -248,7 +248,7 @@ export class I18nService implements OnDestroy {
     try {
       const formatter = new Intl.DateTimeFormat(this.currentLanguage, this.getDateFormatOptions(format));
       return formatter.format(dateObj);
-    } catch (error) {
+    } catch {
       // Fallback formatting
       return dateObj.toLocaleDateString(this.currentLanguage);
     }
@@ -260,7 +260,7 @@ export class I18nService implements OnDestroy {
     try {
       const formatter = new Intl.DateTimeFormat(this.currentLanguage, this.getTimeFormatOptions(format));
       return formatter.format(dateObj);
-    } catch (error) {
+    } catch {
       return dateObj.toLocaleTimeString(this.currentLanguage);
     }
   }
@@ -269,7 +269,7 @@ export class I18nService implements OnDestroy {
     try {
       const formatter = new Intl.NumberFormat(this.currentLanguage, options);
       return formatter.format(num);
-    } catch (error) {
+    } catch {
       return num.toString();
     }
   }
@@ -284,7 +284,7 @@ export class I18nService implements OnDestroy {
         currency: currency
       });
       return formatter.format(amount);
-    } catch (error) {
+    } catch {
       const symbol = config?.currency.symbol || '$';
       return config?.currency.position === 'before' 
         ? `${symbol}${amount}` 
@@ -310,7 +310,7 @@ export class I18nService implements OnDestroy {
   }
   
   // Parameter replacement
-  private replaceParams(text: string, params: Record<string, any>): string {
+  private replaceParams(text: string, params: Record<string, unknown>): string {
     return text.replace(/\{\{([^}]+)\}\}/g, (match, key) => {
       const value = params[key.trim()];
       return value !== undefined ? String(value) : match;
@@ -320,7 +320,7 @@ export class I18nService implements OnDestroy {
   // Translation lookup
   private getNestedTranslation(translations: TranslationData, key: string, namespace?: string): string | null {
     const keys = namespace ? `${namespace}.${key}`.split('.') : key.split('.');
-    let current: any = translations;
+    let current: string | TranslationNamespace = translations;
     
     for (const k of keys) {
       if (current && typeof current === 'object' && k in current) {
@@ -337,7 +337,7 @@ export class I18nService implements OnDestroy {
   addTranslations(languageCode: string, translations: TranslationData): void {
     const existing = this.translations.get(languageCode) || {};
     const merged = this.deepMerge(existing, translations);
-    this.translations.set(languageCode, merged);
+    this.translations.set(languageCode, merged as TranslationData);
   }
   
   removeTranslations(languageCode: string): void {
@@ -350,7 +350,7 @@ export class I18nService implements OnDestroy {
   
   // Browser language detection
   detectBrowserLanguage(): string {
-    const browserLang = navigator.language || (navigator as any).userLanguage;
+    const browserLang = navigator.language || (navigator as Navigator & { userLanguage?: string }).userLanguage || 'en';
     const langCode = browserLang.split('-')[0].toLowerCase();
     
     // Check if we support this language
@@ -423,7 +423,7 @@ export class I18nService implements OnDestroy {
       }
     };
     
-    return mockTranslations[languageCode] || mockTranslations.en;
+    return mockTranslations[languageCode] || mockTranslations['en'];
   }
   
   private initializeLanguage(): void {
@@ -449,7 +449,7 @@ export class I18nService implements OnDestroy {
       long: { year: 'numeric', month: 'long', day: 'numeric' },
       full: { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }
     };
-    return options[format] || options.medium;
+    return options[format] || options['medium'];
   }
   
   private getTimeFormatOptions(format: string): Intl.DateTimeFormatOptions {
@@ -459,15 +459,15 @@ export class I18nService implements OnDestroy {
       long: { hour: 'numeric', minute: 'numeric', second: 'numeric', timeZoneName: 'short' },
       full: { hour: 'numeric', minute: 'numeric', second: 'numeric', timeZoneName: 'long' }
     };
-    return options[format] || options.short;
+    return options[format] || options['short'];
   }
   
-  private deepMerge(target: any, source: any): any {
+  private deepMerge(target: TranslationNamespace, source: TranslationNamespace): TranslationNamespace {
     const result = { ...target };
     
     for (const key in source) {
       if (source[key] && typeof source[key] === 'object' && !Array.isArray(source[key])) {
-        result[key] = this.deepMerge(target[key] || {}, source[key]);
+        result[key] = this.deepMerge(typeof target[key] === 'object' ? target[key] : {}, source[key]);
       } else {
         result[key] = source[key];
       }

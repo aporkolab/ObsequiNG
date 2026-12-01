@@ -1,4 +1,5 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { CdkTrapFocus } from '@angular/cdk/a11y';
+import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -7,7 +8,7 @@ import { TestingService, TestSuite, TestResult, TestConfiguration } from '../../
 @Component({
   selector: 'app-testing-dashboard',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CdkTrapFocus, CommonModule],
   template: `
     <div class="testing-dashboard">
       <h2>Testing Excellence Dashboard</h2>
@@ -117,7 +118,7 @@ import { TestingService, TestSuite, TestResult, TestConfiguration } from '../../
               <h5>Code Coverage</h5>
               <div class="coverage-bars">
                 <div class="coverage-bar">
-                  <label>Statements</label>
+                  <span class="field-label">Statements</span>
                   <div class="bar">
                     <div class="fill" [style.width.%]="suite.coverage.statements"
                          [class]="getCoverageClass(suite.coverage.statements)"></div>
@@ -125,7 +126,7 @@ import { TestingService, TestSuite, TestResult, TestConfiguration } from '../../
                   </div>
                 </div>
                 <div class="coverage-bar">
-                  <label>Branches</label>
+                  <span class="field-label">Branches</span>
                   <div class="bar">
                     <div class="fill" [style.width.%]="suite.coverage.branches"
                          [class]="getCoverageClass(suite.coverage.branches)"></div>
@@ -133,7 +134,7 @@ import { TestingService, TestSuite, TestResult, TestConfiguration } from '../../
                   </div>
                 </div>
                 <div class="coverage-bar">
-                  <label>Functions</label>
+                  <span class="field-label">Functions</span>
                   <div class="bar">
                     <div class="fill" [style.width.%]="suite.coverage.functions"
                          [class]="getCoverageClass(suite.coverage.functions)"></div>
@@ -141,7 +142,7 @@ import { TestingService, TestSuite, TestResult, TestConfiguration } from '../../
                   </div>
                 </div>
                 <div class="coverage-bar">
-                  <label>Lines</label>
+                  <span class="field-label">Lines</span>
                   <div class="bar">
                     <div class="fill" [style.width.%]="suite.coverage.lines"
                          [class]="getCoverageClass(suite.coverage.lines)"></div>
@@ -178,35 +179,35 @@ import { TestingService, TestSuite, TestResult, TestConfiguration } from '../../
         <h3>Test Configuration</h3>
         <div class="config-grid">
           <div class="config-item">
-            <label>Coverage Enabled</label>
+            <span class="field-label">Coverage Enabled</span>
             <span class="status" [class.enabled]="config.enableCoverage">
               {{ config.enableCoverage ? 'Yes' : 'No' }}
             </span>
           </div>
           <div class="config-item">
-            <label>Performance Testing</label>
+            <span class="field-label">Performance Testing</span>
             <span class="status" [class.enabled]="config.enablePerformanceTesting">
               {{ config.enablePerformanceTesting ? 'Yes' : 'No' }}
             </span>
           </div>
           <div class="config-item">
-            <label>Accessibility Testing</label>
+            <span class="field-label">Accessibility Testing</span>
             <span class="status" [class.enabled]="config.enableAccessibilityTesting">
               {{ config.enableAccessibilityTesting ? 'Yes' : 'No' }}
             </span>
           </div>
           <div class="config-item">
-            <label>Parallel Execution</label>
+            <span class="field-label">Parallel Execution</span>
             <span class="status" [class.enabled]="config.parallelExecution">
               {{ config.parallelExecution ? 'Yes' : 'No' }}
             </span>
           </div>
           <div class="config-item">
-            <label>Retry Failed Tests</label>
+            <span class="field-label">Retry Failed Tests</span>
             <span class="value">{{ config.retryFailedTests }} times</span>
           </div>
           <div class="config-item">
-            <label>Timeout</label>
+            <span class="field-label">Timeout</span>
             <span class="value">{{ config.timeout / 1000 }}s</span>
           </div>
         </div>
@@ -216,19 +217,19 @@ import { TestingService, TestSuite, TestResult, TestConfiguration } from '../../
           <h4>Coverage Thresholds</h4>
           <div class="threshold-grid">
             <div class="threshold-item">
-              <label>Statements</label>
+              <span class="field-label">Statements</span>
               <span>{{ config.coverageThreshold.statements }}%</span>
             </div>
             <div class="threshold-item">
-              <label>Branches</label>
+              <span class="field-label">Branches</span>
               <span>{{ config.coverageThreshold.branches }}%</span>
             </div>
             <div class="threshold-item">
-              <label>Functions</label>
+              <span class="field-label">Functions</span>
               <span>{{ config.coverageThreshold.functions }}%</span>
             </div>
             <div class="threshold-item">
-              <label>Lines</label>
+              <span class="field-label">Lines</span>
               <span>{{ config.coverageThreshold.lines }}%</span>
             </div>
           </div>
@@ -249,8 +250,8 @@ import { TestingService, TestSuite, TestResult, TestConfiguration } from '../../
       </div>
 
       <!-- Test Report Modal -->
-      <div class="modal" *ngIf="showReport" (click)="closeReport()">
-        <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal" *ngIf="showReport" role="dialog" aria-label="Test execution report" cdkTrapFocus [cdkTrapFocusAutoCapture]="true" aria-modal="true" tabindex="-1" (keydown.escape)="closeReport()" (click)="$event.target === $event.currentTarget && closeReport()">
+        <div class="modal-content">
           <div class="modal-header">
             <h3>Test Execution Report</h3>
             <button class="close-btn" (click)="closeReport()">×</button>
@@ -463,7 +464,7 @@ import { TestingService, TestSuite, TestResult, TestConfiguration } from '../../
       gap: 10px;
     }
 
-    .coverage-bar label {
+    .coverage-bar .field-label {
       min-width: 80px;
       font-size: 12px;
       color: #6c757d;
@@ -692,6 +693,8 @@ import { TestingService, TestSuite, TestResult, TestConfiguration } from '../../
   `]
 })
 export class TestingDashboardComponent implements OnInit, OnDestroy {
+  private testingService = inject(TestingService);
+
   private destroy$ = new Subject<void>();
   
   testSuites: TestSuite[] = [];
@@ -720,8 +723,6 @@ export class TestingDashboardComponent implements OnInit, OnDestroy {
   
   showReport = false;
   testReport = '';
-
-  constructor(private testingService: TestingService) {}
 
   ngOnInit() {
     this.testingService.testSuites$

@@ -10,6 +10,9 @@ concurrency:
   group: pr-checks-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  NG_CLI_ANALYTICS: "false"
+
 jobs:
   frontend:
     runs-on: ubuntu-latest
@@ -20,8 +23,12 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck all source files
+        run: npm run typecheck
       - name: Dependency audit
-        run: npm audit --audit-level=high
+        run: npm audit --audit-level=moderate
       - name: Browser unit tests
         run: npm run test:ci
       - name: Production build

@@ -106,7 +106,7 @@ export class CacheService {
 
         this.updateStats();
       };
-    } catch (error) {
+    } catch {
       // Failed to load memory cache - continue with empty cache
     }
   }
