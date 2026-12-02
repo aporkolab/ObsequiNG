@@ -1,4 +1,5 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { CdkTrapFocus } from '@angular/cdk/a11y';
+import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { 
@@ -17,11 +18,13 @@ import { takeUntil } from 'rxjs/operators';
 @Component({
   selector: 'app-documentation-dashboard',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CdkTrapFocus, CommonModule, FormsModule],
   templateUrl: './documentation-dashboard.component.html',
   styleUrls: ['./documentation-dashboard.component.scss']
 })
 export class DocumentationDashboardComponent implements OnInit, OnDestroy {
+  private documentationService = inject(DocumentationService);
+
   private destroy$ = new Subject<void>();
   
   // Data
@@ -61,21 +64,19 @@ export class DocumentationDashboardComponent implements OnInit, OnDestroy {
   
   // Code Generation
   codeTemplateTypes = ['component', 'service', 'module'];
-  selectedTemplateType = 'component';
+  selectedTemplateType: 'component' | 'service' | 'module' = 'component';
   templateName = '';
   generatedCode = '';
   
   // Export/Import
   exportFormats = ['json', 'markdown', 'pdf'];
-  selectedExportFormat = 'json';
+  selectedExportFormat: 'json' | 'markdown' | 'pdf' = 'json';
   
   // Deployment Execution
   deploymentSteps: { step: number; status: string; message: string }[] = [];
   
   // Pipeline Execution
   pipelineStages: { stage: string; status: string; message: string }[] = [];
-  
-  constructor(private documentationService: DocumentationService) {}
   
   ngOnInit(): void {
     this.loadData();
@@ -169,7 +170,7 @@ export class DocumentationDashboardComponent implements OnInit, OnDestroy {
   }
   
   updateDocStatus(docId: string, status: string): void {
-    this.documentationService.updateDocumentation(docId, { status: status as any })
+    this.documentationService.updateDocumentation(docId, { status: status as DocumentationSection['status'] })
       .subscribe(() => {
         this.loadData();
       });
@@ -280,9 +281,8 @@ export class DocumentationDashboardComponent implements OnInit, OnDestroy {
     
     this.isGenerating = true;
     this.documentationService.generateCodeTemplate(
-      this.selectedTemplateType as any,
-      this.templateName,
-      {}
+      this.selectedTemplateType,
+      this.templateName
     ).subscribe(code => {
       this.generatedCode = code;
       this.isGenerating = false;
@@ -298,7 +298,7 @@ export class DocumentationDashboardComponent implements OnInit, OnDestroy {
   // Documentation Templates
   generateDocTemplate(type: string): void {
     this.isGenerating = true;
-    this.documentationService.generateDocumentationTemplate(type as any)
+    this.documentationService.generateDocumentationTemplate(type as 'api' | 'guide' | 'deployment')
       .subscribe(template => {
         this.downloadFile(template, `${type}-template.md`, 'text/markdown');
         this.isGenerating = false;
@@ -308,7 +308,7 @@ export class DocumentationDashboardComponent implements OnInit, OnDestroy {
   // Export/Import
   exportDocumentation(): void {
     this.isGenerating = true;
-    this.documentationService.exportDocumentation(this.selectedExportFormat as any)
+    this.documentationService.exportDocumentation(this.selectedExportFormat)
       .subscribe(blob => {
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
@@ -320,8 +320,8 @@ export class DocumentationDashboardComponent implements OnInit, OnDestroy {
       });
   }
   
-  onFileImport(event: any): void {
-    const file = event.target.files[0];
+  onFileImport(event: Event): void {
+    const file = (event.target as HTMLInputElement).files?.[0];
     if (file) {
       this.documentationService.importDocumentation(file)
         .subscribe(() => {
@@ -332,9 +332,9 @@ export class DocumentationDashboardComponent implements OnInit, OnDestroy {
   }
   
   // Architecture Diagram
-  generateArchitectureDiagram(architectureId: string): void {
+  generateArchitectureDiagram(): void {
     this.isGenerating = true;
-    this.documentationService.generateArchitectureDiagram(architectureId)
+    this.documentationService.generateArchitectureDiagram()
       .subscribe(diagramUrl => {
         // In a real app, this would display the diagram
         console.log('Architecture diagram generated:', diagramUrl);

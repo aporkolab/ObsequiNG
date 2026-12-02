@@ -1,0 +1,35 @@
+name: Pull request checks
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NG_CLI_ANALYTICS: "false"
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck all source files
+        run: npm run typecheck
+      - name: Dependency audit
+        run: npm audit --audit-level=moderate
+      - name: Browser unit tests
+        run: npm run test:ci
+      - name: Production build
+        run: npm run build:prod

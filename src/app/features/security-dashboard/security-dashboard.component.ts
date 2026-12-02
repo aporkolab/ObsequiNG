@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -76,25 +76,25 @@ import { EncryptionService } from '../../core/services/encryption.service';
         <h3>Security Configuration</h3>
         <div class="config-grid">
           <div class="config-item">
-            <label>XSS Protection</label>
+            <span class="field-label">XSS Protection</span>
             <span class="status" [class.enabled]="config.xss.enabled">
               {{ config.xss.enabled ? 'Enabled' : 'Disabled' }}
             </span>
           </div>
           <div class="config-item">
-            <label>CSRF Protection</label>
+            <span class="field-label">CSRF Protection</span>
             <span class="status" [class.enabled]="config.csrf.enabled">
               {{ config.csrf.enabled ? 'Enabled' : 'Disabled' }}
             </span>
           </div>
           <div class="config-item">
-            <label>Rate Limiting</label>
+            <span class="field-label">Rate Limiting</span>
             <span class="status" [class.enabled]="config.rateLimit.enabled">
               {{ config.rateLimit.enabled ? 'Enabled' : 'Disabled' }}
             </span>
           </div>
           <div class="config-item">
-            <label>CSP</label>
+            <span class="field-label">CSP</span>
             <span class="status" [class.enabled]="config.csp.enabled">
               {{ config.csp.enabled ? 'Enabled' : 'Disabled' }}
             </span>
@@ -392,6 +392,9 @@ import { EncryptionService } from '../../core/services/encryption.service';
   `]
 })
 export class SecurityDashboardComponent implements OnInit, OnDestroy {
+  private securityService = inject(SecurityService);
+  private encryptionService = inject(EncryptionService);
+
   private destroy$ = new Subject<void>();
   
   metrics: SecurityMetrics = {
@@ -413,13 +416,8 @@ export class SecurityDashboardComponent implements OnInit, OnDestroy {
   
   // Encryption demo
   originalText = '';
-  encryptionResult: any = null;
+  encryptionResult: Awaited<ReturnType<EncryptionService['encryptWithPassword']>> | null = null;
   decryptedText = '';
-
-  constructor(
-    private securityService: SecurityService,
-    private encryptionService: EncryptionService
-  ) {}
 
   ngOnInit() {
     // Subscribe to security metrics

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { MatSnackBar, MatSnackBarConfig } from '@angular/material/snack-bar';
 import { BehaviorSubject, Observable } from 'rxjs';
 
@@ -15,13 +15,13 @@ export interface Notification {
   providedIn: 'root'
 })
 export class NotificationService {
+  private snackBar = inject(MatSnackBar);
+
   private notificationsSubject = new BehaviorSubject<Notification[]>([]);
   public notifications$: Observable<Notification[]> = this.notificationsSubject.asObservable();
 
   private notificationHistory: Notification[] = [];
   private maxHistorySize = 100;
-
-  constructor(private snackBar: MatSnackBar) {}
 
   showSuccess(message: string, options: Partial<MatSnackBarConfig> = {}): void {
     this.showNotification(message, 'success', {

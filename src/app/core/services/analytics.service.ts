@@ -12,7 +12,7 @@ export interface UserEvent {
   timestamp: Date;
   userId?: string;
   sessionId: string;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
   source: string;
   device?: DeviceInfo;
   location?: GeolocationInfo;
@@ -45,7 +45,7 @@ export interface PerformanceEvent {
   name: string;
   startTime: number;
   duration: number;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
   timestamp: Date;
 }
 
@@ -160,7 +160,7 @@ export class AnalyticsService implements OnDestroy {
     action: string, 
     label?: string, 
     value?: number,
-    metadata?: Record<string, any>
+    metadata?: Record<string, unknown>
   ): void {
     if (!this.config.enabled || !this.shouldSample()) return;
     
@@ -202,7 +202,7 @@ export class AnalyticsService implements OnDestroy {
     this.recordEvent(event);
   }
   
-  trackFeatureUsage(featureName: string, context?: string, metadata?: any): void {
+  trackFeatureUsage(featureName: string, context?: string, metadata?: Record<string, unknown>): void {
     this.trackEvent('feature', 'use', featureName, 1, { context, ...metadata });
   }
   
@@ -232,7 +232,7 @@ export class AnalyticsService implements OnDestroy {
     this.recordEvent(event);
   }
   
-  trackPerformance(name: string, startTime: number, endTime: number, metadata?: any): void {
+  trackPerformance(name: string, startTime: number, endTime: number, metadata?: Record<string, unknown>): void {
     if (!this.config.enablePerformanceTracking) return;
     
     const perfEvent: PerformanceEvent = {
@@ -250,7 +250,7 @@ export class AnalyticsService implements OnDestroy {
   }
   
   // User Identification
-  identifyUser(userId: string, traits?: Record<string, any>): void {
+  identifyUser(userId: string, traits?: Record<string, unknown>): void {
     this.userId = userId;
     
     this.trackEvent('user', 'identify', userId, undefined, traits);
@@ -265,7 +265,7 @@ export class AnalyticsService implements OnDestroy {
   }
   
   // Conversion Tracking
-  trackConversion(goalName: string, value?: number, metadata?: any): void {
+  trackConversion(goalName: string, value?: number, metadata?: Record<string, unknown>): void {
     this.trackEvent('conversion', 'complete', goalName, value, metadata);
   }
   
@@ -287,7 +287,7 @@ export class AnalyticsService implements OnDestroy {
   }
   
   // Cohort Analysis
-  getCohortAnalysis(cohortType: 'daily' | 'weekly' | 'monthly' = 'weekly'): any {
+  getCohortAnalysis(cohortType: 'daily' | 'weekly' | 'monthly' = 'weekly'): unknown {
     // This would typically query a backend service
     // For now, return mock data
     return {
@@ -359,7 +359,7 @@ export class AnalyticsService implements OnDestroy {
   }
   
   // Export Analytics Data
-  exportData(format: 'json' | 'csv' = 'json', dateRange?: { start: Date; end: Date }): any {
+  exportData(format: 'json' | 'csv' = 'json', dateRange?: { start: Date; end: Date }) {
     let filteredEvents = this.events;
     
     if (dateRange) {
@@ -491,7 +491,6 @@ export class AnalyticsService implements OnDestroy {
     window.addEventListener('load', () => {
       if (performance.navigation && performance.timing) {
         const timing = performance.timing;
-        const loadTime = timing.loadEventEnd - timing.navigationStart;
         
         this.trackPerformance('page_load', timing.navigationStart, timing.loadEventEnd, {
           domContentLoaded: timing.domContentLoadedEventEnd - timing.navigationStart,
@@ -515,7 +514,7 @@ export class AnalyticsService implements OnDestroy {
           });
         });
         observer.observe({ entryTypes: ['longtask'] });
-      } catch (error) {
+      } catch {
         console.debug('Long task monitoring not supported');
       }
     }
@@ -650,8 +649,8 @@ export class AnalyticsService implements OnDestroy {
       platform: navigator.platform,
       screenResolution: `${screen.width}x${screen.height}`,
       viewportSize: `${window.innerWidth}x${window.innerHeight}`,
-      deviceMemory: (navigator as any).deviceMemory,
-      connectionType: (navigator as any).connection?.effectiveType,
+      deviceMemory: ('deviceMemory' in navigator && typeof navigator.deviceMemory === 'number' ? navigator.deviceMemory : undefined),
+      connectionType: (navigator as Navigator & { connection?: { effectiveType?: string } }).connection?.effectiveType,
       language: navigator.language,
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       colorDepth: screen.colorDepth,

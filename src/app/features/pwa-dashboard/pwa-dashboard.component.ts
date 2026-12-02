@@ -422,7 +422,7 @@ export class PWADashboardComponent implements OnInit, OnDestroy {
   };
   
   showDebugInfo = false;
-  debugInfo: any = {};
+  debugInfo: unknown = {};
 
   ngOnInit() {
     this.initializePWA();
@@ -438,7 +438,7 @@ export class PWADashboardComponent implements OnInit, OnDestroy {
   private initializePWA() {
     // Check if PWA is installed
     this.status.isInstalled = window.matchMedia('(display-mode: standalone)').matches ||
-                             (window.navigator as any).standalone === true;
+                             (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
 
     // Check service worker status
     if ('serviceWorker' in navigator) {
@@ -534,7 +534,7 @@ export class PWADashboardComponent implements OnInit, OnDestroy {
             title: 'Open App'
           }
         ]
-      } as any);
+      } as NotificationOptions & { actions: { action: string; title: string }[] });
     } catch (error) {
       console.error('Test notification failed:', error);
     }

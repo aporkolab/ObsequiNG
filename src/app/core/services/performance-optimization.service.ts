@@ -1,6 +1,6 @@
-import { Injectable, NgZone, OnDestroy } from '@angular/core';
-import { BehaviorSubject, fromEvent, interval, Observable } from 'rxjs';
-import { throttleTime, map, filter, startWith } from 'rxjs/operators';
+import { inject, Injectable, NgZone, OnDestroy } from '@angular/core';
+import { BehaviorSubject, interval, Observable } from 'rxjs';
+import { map, filter } from 'rxjs/operators';
 
 export interface PerformanceMetrics {
   // Core Web Vitals
@@ -52,7 +52,9 @@ export class PerformanceOptimizationService implements OnDestroy {
   
   public metrics$ = this.metrics.asObservable();
 
-  constructor(private ngZone: NgZone) {
+  private ngZone = inject(NgZone);
+
+  constructor() {
     this.initializePerformanceMonitoring();
   }
 
@@ -72,10 +74,10 @@ export class PerformanceOptimizationService implements OnDestroy {
             } else if (entry.entryType === 'largest-contentful-paint') {
               currentMetrics.lcp = entry.startTime;
             } else if (entry.entryType === 'first-input') {
-              currentMetrics.fid = entry.processingStart - entry.startTime;
+              currentMetrics.fid = (entry as PerformanceEventTiming).processingStart - entry.startTime;
             } else if (entry.entryType === 'layout-shift') {
-              if (!(entry as any).hadRecentInput) {
-                currentMetrics.cls = (currentMetrics.cls || 0) + (entry as any).value;
+              if (!(entry as PerformanceEntry & { hadRecentInput: boolean }).hadRecentInput) {
+                currentMetrics.cls = (currentMetrics.cls || 0) + (entry as PerformanceEntry & { value: number }).value;
               }
             }
           });
@@ -86,7 +88,7 @@ export class PerformanceOptimizationService implements OnDestroy {
         
         try {
           observer.observe({ entryTypes: ['paint', 'largest-contentful-paint', 'first-input', 'layout-shift'] });
-        } catch (error) {
+        } catch {
           console.warn('PerformanceObserver not supported for some entry types');
         }
       }
@@ -217,7 +219,7 @@ export class PerformanceOptimizationService implements OnDestroy {
     return interval(5000).pipe(
       map(() => {
         if ('memory' in performance) {
-          const memory = (performance as any).memory;
+          const memory = (performance as Performance & { memory: { usedJSHeapSize: number; totalJSHeapSize: number; jsHeapSizeLimit: number } }).memory;
           return {
             used: memory.usedJSHeapSize,
             total: memory.totalJSHeapSize,
@@ -232,14 +234,14 @@ export class PerformanceOptimizationService implements OnDestroy {
   }
 
   // Debounce expensive operations
-  debounce<T extends (...args: any[]) => any>(
-    func: T, 
+  debounce<TArgs extends unknown[]>(
+    func: (...args: TArgs) => unknown,
     wait: number, 
     immediate = false
-  ): (...args: Parameters<T>) => void {
+  ): (...args: TArgs) => void {
     let timeout: number | undefined;
     
-    return (...args: Parameters<T>) => {
+    return (...args: TArgs) => {
       const later = () => {
         timeout = undefined;
         if (!immediate) func(...args);
@@ -257,8 +259,7 @@ export class PerformanceOptimizationService implements OnDestroy {
   throttleEvent<T extends Event>(
     element: HTMLElement, 
     eventType: string, 
-    handler: (event: T) => void, 
-    delay = 16
+    handler: (event: T) => void
   ): () => void {
     let ticking = false;
     

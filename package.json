@@ -13,7 +13,8 @@
     "lint": "ng lint",
     "lint:fix": "ng lint --fix",
     "analyze": "npx webpack-bundle-analyzer dist/obsequing/stats.json",
-    "serve:prod": "npx http-server dist/obsequing -p 8080"
+    "serve:prod": "npx http-server dist/obsequing -p 8080",
+    "typecheck": "ngc --noEmit -p tsconfig.check.json"
   },
   "private": true,
   "dependencies": {
@@ -39,12 +40,10 @@
     "zone.js": "~0.15.0"
   },
   "devDependencies": {
-    "@angular-devkit/build-angular": "20.3.42",
     "@angular/cli": "20.3.42",
     "@angular/compiler-cli": "20.3.34",
     "@angular/google-maps": "^20.2.2",
     "@angular/localize": "20.3.34",
-    "@storybook/angular": "^10.6.1",
     "@types/jasmine": "~5.1.0",
     "@types/uuid": "^10.0.0",
     "angular-eslint": "20.2.0",
@@ -58,6 +57,11 @@
     "karma-jasmine-html-reporter": "^1.7.0",
     "playwright": "^1.55.1",
     "typescript": "~5.8.0",
-    "typescript-eslint": "^8.14.0"
+    "typescript-eslint": "^8.14.0",
+    "@angular/build": "20.3.42"
+  },
+  "overrides": {
+    "minimatch@^10.0.0": "^11.0.10",
+    "glob@^13.0.0": "^14.0.6"
   }
 }

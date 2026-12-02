@@ -3,7 +3,7 @@ import { HttpRequest, HttpResponse } from '@angular/common/http';
 
 interface CacheEntry {
   url: string;
-  response: HttpResponse<any>;
+  response: HttpResponse<unknown>;
   timestamp: number;
   expirationTime: number;
 }
@@ -15,7 +15,7 @@ export class HttpCacheService {
   private cache = new Map<string, CacheEntry>();
   private defaultTtl = 5 * 60 * 1000; // 5 minutes default TTL
 
-  get(req: HttpRequest<any>): HttpResponse<any> | null {
+  get(req: HttpRequest<unknown>): HttpResponse<unknown> | null {
     const key = this.generateKey(req);
     const cached = this.cache.get(key);
 
@@ -32,7 +32,7 @@ export class HttpCacheService {
     return cached.response;
   }
 
-  put(req: HttpRequest<any>, response: HttpResponse<any>, ttl?: number): void {
+  put(req: HttpRequest<unknown>, response: HttpResponse<unknown>, ttl?: number): void {
     const key = this.generateKey(req);
     const expirationTime = Date.now() + (ttl || this.defaultTtl);
 
@@ -53,12 +53,12 @@ export class HttpCacheService {
     this.cache.clear();
   }
 
-  delete(req: HttpRequest<any>): boolean {
+  delete(req: HttpRequest<unknown>): boolean {
     const key = this.generateKey(req);
     return this.cache.delete(key);
   }
 
-  has(req: HttpRequest<any>): boolean {
+  has(req: HttpRequest<unknown>): boolean {
     const key = this.generateKey(req);
     const cached = this.cache.get(key);
     
@@ -93,7 +93,7 @@ export class HttpCacheService {
     };
   }
 
-  private generateKey(req: HttpRequest<any>): string {
+  private generateKey(req: HttpRequest<unknown>): string {
     // Generate cache key based on method, URL, and relevant headers
     const keyParts = [
       req.method,

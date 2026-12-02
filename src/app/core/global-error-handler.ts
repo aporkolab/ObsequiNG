@@ -1,4 +1,4 @@
-import { ErrorHandler, Injectable, Injector } from '@angular/core';
+import { ErrorHandler, Injectable, Injector, inject } from '@angular/core';
 import { NotificationService } from './notification.service';
 import { LoggingService } from './services/logging.service';
 import { Router } from '@angular/router';
@@ -17,12 +17,12 @@ interface ErrorContext {
 
 @Injectable()
 export class GlobalErrorHandler implements ErrorHandler {
+  private injector = inject(Injector);
+
   private errorCount = 0;
   private maxErrorsBeforeReload = 10;
   private errorTimeWindow = 60000; // 1 minute
   private recentErrors: Date[] = [];
-
-  constructor(private injector: Injector) {}
 
   handleError(error: Error | unknown): void {
     try {
@@ -135,10 +135,10 @@ export class GlobalErrorHandler implements ErrorHandler {
       // Handle specific error types with recovery strategies
       if (error.message.includes('ChunkLoadError')) {
         // Offer to reload the page
-        const persistent = notificationService.showPersistent(
+        notificationService.showPersistent(
           'Application update detected. Click to reload.',
           'warning',
-          [{ text: 'Reload', action: () => (window as any).location.reload() }]
+          [{ text: 'Reload', action: () => window.location.reload() }]
         );
         return;
       }
@@ -165,21 +165,21 @@ export class GlobalErrorHandler implements ErrorHandler {
       'Multiple errors detected. The application may be unstable.',
       'error',
       [
-        { text: 'Reload App', action: () => (window as any).location.reload() },
+        { text: 'Reload App', action: () => window.location.reload() },
         { text: 'Clear Cache', action: () => this.clearCacheAndReload() }
       ]
     );
   }
 
   private clearCacheAndReload(): void {
-    if ('caches' in window) {
+    if (typeof caches !== 'undefined') {
       caches.keys().then(names => {
         names.forEach(name => caches.delete(name));
       }).finally(() => {
-        (window as any).location.reload();
+        window.location.reload();
       });
     } else {
-      (window as any).location.reload();
+      window.location.reload();
     }
   }
 

@@ -13,7 +13,7 @@ export interface LogEntry {
   timestamp: Date;
   level: LogLevel;
   message: string;
-  data?: any;
+  data?: unknown;
   source?: string;
   userId?: string;
   sessionId?: string;
@@ -35,32 +35,32 @@ export class LoggingService {
     this.initializeLogging();
   }
 
-  debug(message: string, data?: any, source?: string): void {
+  debug(message: string, data?: unknown, source?: string): void {
     if (this.shouldLog(LogLevel.Debug)) {
       this.writeLog(LogLevel.Debug, message, data, source);
     }
   }
 
-  info(message: string, data?: any, source?: string): void {
+  info(message: string, data?: unknown, source?: string): void {
     if (this.shouldLog(LogLevel.Info)) {
       this.writeLog(LogLevel.Info, message, data, source);
     }
   }
 
-  warn(message: string, data?: any, source?: string): void {
+  warn(message: string, data?: unknown, source?: string): void {
     if (this.shouldLog(LogLevel.Warn)) {
       this.writeLog(LogLevel.Warn, message, data, source);
     }
   }
 
-  error(message: string, error?: any, source?: string): void {
+  error(message: string, error?: unknown, source?: string): void {
     if (this.shouldLog(LogLevel.Error)) {
       const stackTrace = error instanceof Error ? error.stack : undefined;
       this.writeLog(LogLevel.Error, message, error, source, stackTrace);
     }
   }
 
-  fatal(message: string, error?: any, source?: string): void {
+  fatal(message: string, error?: unknown, source?: string): void {
     const stackTrace = error instanceof Error ? error.stack : undefined;
     this.writeLog(LogLevel.Fatal, message, error, source, stackTrace);
   }
@@ -75,12 +75,12 @@ export class LoggingService {
   }
 
   // User action logging
-  logUserAction(action: string, details?: any): void {
+  logUserAction(action: string, details?: unknown): void {
     this.info(`User Action: ${action}`, details, 'UserAction');
   }
 
   // API logging
-  logApiCall(method: string, url: string, duration: number, status: number, error?: any): void {
+  logApiCall(method: string, url: string, duration: number, status: number, error?: unknown): void {
     const level = status >= 400 ? LogLevel.Error : LogLevel.Info;
     const message = `API ${method} ${url} - ${status} (${duration}ms)`;
     
@@ -161,7 +161,7 @@ export class LoggingService {
     }
   }
 
-  private writeLog(level: LogLevel, message: string, data?: any, source?: string, stackTrace?: string): void {
+  private writeLog(level: LogLevel, message: string, data?: unknown, source?: string, stackTrace?: string): void {
     const logEntry: LogEntry = {
       timestamp: new Date(),
       level,
